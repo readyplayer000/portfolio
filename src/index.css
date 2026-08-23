@@ -11,3 +11,52 @@
     top: 96px !important;
   }
 }
+
+
+/* --- MOBILE LANDSCAPE & PWA LAYOUT OPTIMIZATIONS --- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 899px) and (orientation: landscape) {
+  /* Prevent hero text from overflowing small screen heights in landscape */
+  .hero {
+    padding-top: 88px !important;
+    padding-bottom: 24px !important;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hero-title-stack {
+    margin-top: 24px !important;
+  }
+  .hero-title {
+    margin-top: 0 !important;
+  }
+  .hero-title h1 {
+    font-size: clamp(40px, 8vw, 64px) !important;
+  }
+  .hero-intro {
+    margin-top: 16px !important;
+    position: static !important;
+    width: 100% !important;
+  }
+  .hero-intro p {
+    max-width: 480px !important;
+  }
+  .hero-scroll {
+    display: none !important;
+  }
+  
+  /* Optimize shape lab layout in landscape */
+  .scroll-laboratory {
+    min-height: 480px !important;
+    padding-top: 80px !important;
+    padding-bottom: 24px !important;
+  }
+  .lab-copy {
+    margin-top: 24px !important;
+  }
+}
