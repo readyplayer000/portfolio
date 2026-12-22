@@ -185,20 +185,20 @@ export default function CaseStudy({ projects, selected, onSelect, logo }: CaseSt
               <div className="detail-links">
                 {project.source && (
                   <a className="detail-source" href={project.source.url} target="_blank" rel="noreferrer">
-                    <Github size={15} />
+                    <Github />
                     {project.source.label}
-                    <ArrowUpRight size={14} />
+                    <ArrowUpRight />
                   </a>
                 )}
                 {project.demo && (
-                  <a className="detail-source" href={project.demo.url} target="_blank" rel="noreferrer">
-                    <Play size={14} />
+                  <a className="detail-demo" href={project.demo.url} target="_blank" rel="noreferrer">
+                    <Play />
                     {project.demo.label}
-                    <ArrowUpRight size={14} />
+                    <ArrowUpRight />
                   </a>
                 )}
                 <button onClick={() => travelTo("contact")}>
-                  Discuss this work <ArrowUpRight size={16} />
+                  Discuss this work <ArrowUpRight />
                 </button>
               </div>
             </div>

@@ -66,11 +66,11 @@ const Tl: Project[] = [
     signal: "RULES → ADVISOR",
     source: {
       url: "https://github.com/readyplayer000/Tax-Intelligence",
-      label: "OPEN TRIO TAX SOURCE"
+      label: "Open TrioTax source"
     },
     demo: {
       url: "https://alphataxai.vercel.app/",
-      label: "OPEN LIVE DEMO"
+      label: "Open live demo"
     }
   },
   {
@@ -90,11 +90,11 @@ const Tl: Project[] = [
     signal: "VOICE → INTENT → ACTION",
     source: {
       url: "https://github.com/readyplayer000/proxy",
-      label: "OPEN PROXY SOURCE"
+      label: "Open Proxy source"
     },
     demo: {
       url: "https://proxy-eosin-six-52.vercel.app/",
-      label: "OPEN LIVE DEMO"
+      label: "Open live demo"
     }
   },
   {
@@ -114,11 +114,11 @@ const Tl: Project[] = [
     signal: "PIXELS → ATTENTION → CAPTION",
     source: {
       url: "https://github.com/readyplayer000/Visium-caption-engine",
-      label: "OPEN VISIUM SOURCE"
+      label: "Open Visium source"
     },
     demo: {
       url: "https://visium-caption-engine.onrender.com",
-      label: "OPEN LIVE DEMO"
+      label: "Open live demo"
     }
   },
   {

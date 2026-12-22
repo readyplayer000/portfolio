@@ -802,24 +802,84 @@
 .title-word {
   display: block;
 }
+/* The tools and the ways into a project, big and coloured enough to be seen before anything is read. */
+.detail-stack {
+  align-items: start;
+  gap: 24px 32px;
+  padding: 36px 0 12px;
+}
+.detail-stack > span {
+  font-size: 13px;
+}
+.detail-stack ul {
+  gap: 12px;
+}
+.detail-stack li {
+  color: #080908;
+  letter-spacing: -0.01em;
+  background: #9588ff;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font:
+    500 clamp(17px, 1.35vw, 22px) / 1 Space Grotesk,
+    sans-serif;
+}
 .detail-links {
   flex-wrap: wrap;
   grid-column: 1 / -1;
-  align-items: center;
-  gap: 16px 30px;
+  gap: 14px;
   display: flex;
 }
-.detail-links .detail-source,
-.detail-stack .detail-links button {
-  margin-top: 0;
-  padding: 6px 0;
+.detail-stack .detail-links :is(a, button) {
+  --ink: #f4f2eb;
+  --fill: #080908;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  background: var(--fill);
+  border: 2px solid #080908;
+  border-radius: 32px;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  margin: 0;
+  padding: 0 28px;
+  font:
+    500 clamp(18px, 1.4vw, 22px) / 1 Space Grotesk,
+    sans-serif;
+  text-decoration: none;
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-radius 0.5s linear(0, 0.36 12%, 1.02 30%, 1.13 40%, 0.98 62%, 1);
+  display: flex;
 }
-.detail-links .detail-source:hover {
-  color: #08752a;
+.detail-stack .detail-links .detail-demo {
+  --ink: #080908;
+  --fill: #0ae448;
+}
+.detail-stack .detail-links button {
+  --ink: #080908;
+  --fill: #0000;
+}
+/* The corners tighten with a spring, like the shapes do. */
+.detail-stack .detail-links :is(a, button):hover {
+  --ink: #080908;
+  --fill: #9588ff;
+  border-radius: 16px;
+  transform: none;
+}
+.detail-links svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
 }
 @media (min-width: 900px) {
   .detail-stack {
     grid-template-columns: 140px minmax(0, 1fr);
+  }
+  .detail-stack > span {
+    padding-top: 18px;
   }
   .detail-links {
     grid-column: 2;
@@ -836,6 +896,20 @@
 @media (max-width: 620px) {
   .detail-data {
     margin-top: 40px;
+  }
+  .detail-stack ul {
+    gap: 9px;
+  }
+  .detail-stack li {
+    padding: 12px 17px;
+  }
+  .detail-stack .detail-links :is(a, button) {
+    width: 100%;
+    min-height: 60px;
+    padding: 0 22px;
+  }
+  .detail-links svg:last-child {
+    margin-left: auto;
   }
 }
 
@@ -977,8 +1051,6 @@
   .journey-signal,
   .detail-tabs button,
   .detail-data dt,
-  .detail-stack li,
-  .detail-source,
   .field-report-seal,
   .mini-signal,
   .mini-footer p,
