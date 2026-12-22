@@ -1,0 +1,1007 @@
+/*
+ * Layout fixes and the styles for the motion in src/motion.
+ * Loaded after index.css, which holds the original design.
+ */
+
+/* ---------- Header ---------- */
+
+.site-header {
+  mix-blend-mode: normal;
+}
+.header-veil {
+  z-index: 19;
+  pointer-events: none;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 78px;
+}
+.header-veil::before {
+  content: "";
+  opacity: 0;
+  background: #080908;
+  border-bottom: 1px solid #f4f2eb24;
+  transition: opacity 0.3s;
+  position: absolute;
+  inset: 0;
+}
+.header-veil.is-over-content::before {
+  opacity: 1;
+}
+.header-trace {
+  transform-origin: 0;
+  background: #0ae448;
+  height: 2px;
+  position: absolute;
+  inset: auto 0 0;
+  transform: scaleX(0);
+}
+.brand-name i {
+  white-space: nowrap;
+}
+.site-nav a {
+  color: inherit;
+  letter-spacing: 0.07em;
+  padding: 4px 0;
+  font:
+    500 10px/1 IBM Plex Mono,
+    monospace;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.site-nav a:hover,
+.site-nav [aria-current] {
+  color: #0ae448;
+}
+.site-nav button {
+  position: relative;
+}
+.site-nav button::after {
+  content: "";
+  transform-origin: 0;
+  background: #0ae448;
+  height: 1px;
+  transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+  position: absolute;
+  inset: auto 0 -3px;
+  transform: scaleX(0);
+}
+.site-nav button:hover::after,
+.site-nav [aria-current]::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Phone and tablet menu ---------- */
+
+.menu-toggle {
+  background: 0 0;
+  border: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 7px;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0 8px;
+  display: none;
+}
+.menu-toggle i {
+  background: #f4f2eb;
+  width: 26px;
+  height: 2px;
+}
+.menu-toggle i:last-child {
+  background: #0ae448;
+  width: 17px;
+}
+.menu-panel {
+  color: #f4f2eb;
+  background: #080908;
+  border: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 84px 6vw 32px;
+  overflow-y: auto;
+}
+.menu-panel[open] {
+  display: flex;
+}
+.menu-close {
+  color: #0ae448;
+  background: 0 0;
+  border: 1px solid #0ae448;
+  border-radius: 50%;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  position: absolute;
+  top: 12px;
+  right: 5vw;
+}
+.menu-panel nav {
+  display: grid;
+}
+.menu-panel nav button {
+  color: inherit;
+  text-align: left;
+  letter-spacing: -0.07em;
+  background: 0 0;
+  border: 0;
+  border-bottom: 1px solid #f4f2eb29;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 0;
+  font-size: clamp(34px, 10.5vw, 58px);
+  font-weight: 500;
+  line-height: 1;
+  display: flex;
+}
+.menu-panel nav small {
+  color: #0ae448;
+  letter-spacing: 0.08em;
+  font:
+    500 10px/1 IBM Plex Mono,
+    monospace;
+}
+.menu-clip {
+  padding: 0.04em 0.06em 0.12em 0;
+  overflow: hidden;
+}
+.menu-word {
+  display: block;
+}
+.menu-resume {
+  color: #0ae448;
+  letter-spacing: 0.06em;
+  padding: 10px 0;
+  font:
+    500 12px/1 IBM Plex Mono,
+    monospace;
+}
+@media (max-width: 899px), (max-height: 600px) and (orientation: landscape) {
+  .site-header {
+    grid-template-columns: 39px 1fr auto auto;
+    gap: 14px;
+  }
+  .menu-toggle {
+    display: flex;
+  }
+}
+@media (max-width: 899px) {
+  .header-veil {
+    height: 66px;
+  }
+}
+@media (max-width: 899px) and (orientation: landscape) {
+  .menu-panel nav {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 6vw;
+  }
+  .menu-panel nav button {
+    font-size: 30px;
+  }
+}
+
+/* ---------- Smooth scrolling ---------- */
+
+/* A picture of the grain, because the live noise filter was redrawn on every frame. */
+.site-grain {
+  opacity: 0.05;
+  mix-blend-mode: normal;
+  background-image: url("./assets/grain.webp");
+}
+.is-resting,
+.is-resting *,
+.is-resting::before,
+.is-resting::after {
+  animation-play-state: paused !important;
+}
+.method-marquee {
+  will-change: transform;
+}
+#case-study,
+#contact {
+  scroll-margin-top: 77px;
+}
+@media (max-width: 899px) {
+  #case-study,
+  #contact {
+    scroll-margin-top: 65px;
+  }
+}
+
+/* ---------- Headings that rise out of their lines ---------- */
+
+/* Tight line heights would cut off descenders at the edge of the mask. */
+.signal-line-mask {
+  margin: -0.12em -0.08em -0.2em;
+  padding: 0.12em 0.08em 0.2em;
+}
+
+/* ---------- One left and right edge for every section ---------- */
+
+/* Some blocks were centred in a narrower column, so their edges jumped from section to section. */
+.proof-index-head,
+.proof-index-grid,
+.opening-layout,
+.signal-stats,
+.method-grid,
+.detail-layout,
+.mini-projects-head,
+.mini-projects-grid {
+  max-width: none;
+}
+@media (min-width: 900px) {
+  .projects-journey .journey-viewport,
+  .projects-journey .journey-card {
+    width: 86vw;
+  }
+}
+
+/* ---------- Soft shapes that spring from form to form ---------- */
+
+.scene {
+  pointer-events: none;
+  overflow: visible;
+  /* A shape that changes never moves anything around it. */
+  contain: layout style;
+}
+.fill-green {
+  fill: #0ae448;
+}
+.fill-violet {
+  fill: #9588ff;
+}
+.fill-light {
+  fill: #f4f2eb;
+}
+.line-violet {
+  fill: none;
+  stroke: #9588ff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.scene-tick {
+  fill: none;
+  stroke: #080908;
+  stroke-width: 15px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scene-bar {
+  fill: #080908;
+  rx: 7px;
+}
+/* The free space between a heading and the text beside it. */
+.section-scene {
+  --size: clamp(120px, 14.5vw, 270px);
+  width: var(--size);
+  position: absolute;
+  top: calc(50% - var(--size) / 2);
+  left: calc(55.5% - var(--size) / 2);
+}
+.scene-fit {
+  --size: clamp(130px, 18vw, 330px);
+  top: 128px;
+  left: auto;
+  right: 9vw;
+}
+.mini-projects-head {
+  position: relative;
+}
+/* The longest heading, so its shape stands closer to the text on the right. */
+.mini-projects-head > .section-scene {
+  --size: clamp(120px, 12.5vw, 230px);
+  left: calc(60.5% - var(--size) / 2);
+}
+.journey-scene {
+  display: none;
+}
+@media (min-width: 900px) {
+  .journey-viewport.is-pinned .journey-scene {
+    z-index: 6;
+    height: min(calc(100% - 440px), 230px);
+    display: block;
+    position: absolute;
+    bottom: 116px;
+    left: calc(63.04% + 40px);
+  }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .journey-viewport.is-pinned .journey-scene {
+    height: min(calc(100% - 350px), 200px);
+    bottom: 104px;
+  }
+}
+/* Small laptops: less room beside the headings and inside the cards. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .section-scene {
+    --size: 116px;
+    left: calc(52.5% - var(--size) / 2);
+  }
+  .scene-fit {
+    top: 56px;
+    left: auto;
+    right: 6vw;
+  }
+  .research-item {
+    padding-bottom: 90px;
+  }
+}
+@media (max-width: 899px) {
+  .section-scene {
+    --size: 124px;
+    top: -10px;
+    left: auto;
+    right: 0;
+  }
+  .mini-projects-head > .section-scene {
+    --size: 124px;
+    left: auto;
+  }
+  .scene-fit {
+    top: 92px;
+    right: 7vw;
+  }
+  .research-item {
+    padding-bottom: 90px;
+  }
+}
+/* Two columns without room between them: the rings stand below the heading. */
+@media (min-width: 621px) and (max-width: 899px) {
+  .profile-top > .section-scene {
+    top: 236px;
+    left: 0;
+  }
+}
+@media (max-width: 620px) {
+  .section-scene,
+  .mini-projects-head > .section-scene {
+    --size: 92px;
+    top: -48px;
+  }
+  .scene-fit {
+    top: 2px;
+    right: 6vw;
+  }
+}
+.research-item > .research-icon {
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  position: absolute;
+  bottom: 20px;
+  right: 22px;
+}
+.research-icon > svg {
+  grid-area: 1 / 1;
+}
+.research-item .research-icon > svg:not(.scene) {
+  position: static;
+}
+.research-item .research-icon > .scene {
+  width: 100%;
+  position: static;
+}
+.research-icon .scene path {
+  fill: #16211a;
+  transition: fill 0.25s;
+}
+.research-item:hover .research-icon .scene path {
+  fill: #080908;
+}
+.research-item:hover .research-icon > svg:not(.scene) {
+  color: #0ae448;
+}
+/* Containment would lift the backing above the picture it belongs behind. */
+.scene-backing {
+  contain: none;
+}
+.seal-mark {
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  display: grid;
+}
+.seal-mark > * {
+  grid-area: 1 / 1;
+}
+.seal-mark .scene {
+  width: 100%;
+  fill: #0ae448;
+}
+.field-report-seal .seal-mark img {
+  width: 32px;
+  height: 32px;
+}
+/* The logo and its backing share one centre. */
+.contact-backing {
+  z-index: 1;
+  --size: min(25vw, 330px);
+  fill: #f4f2eb;
+  width: var(--size);
+  position: absolute;
+  top: calc(18% + min(11vw, 145px) - var(--size) / 2);
+  right: calc(8vw + min(11vw, 145px) - var(--size) / 2);
+}
+.contact-symbol {
+  filter: none;
+  scale: 0.62;
+}
+@media (max-width: 899px) {
+  .contact-backing {
+    --size: 220px;
+    top: calc(21% - 10px);
+    right: calc(8vw - 10px);
+  }
+}
+@media (max-width: 620px) {
+  .contact-backing {
+    display: none;
+  }
+}
+
+.proof-index-item > div {
+  padding-bottom: 16px;
+}
+
+/* ---------- Section rail ---------- */
+
+/* In vertical writing, a row runs down the page: mark, number, line and label share one centre. */
+.section-rail {
+  flex-direction: row;
+  padding-block: 0;
+  padding-top: 62px;
+  padding-bottom: 34px;
+}
+.section-rail::before,
+.section-rail::after {
+  width: 12px;
+  top: 22px;
+  left: 1px;
+}
+.section-rail::after {
+  top: 22px;
+  left: 9px;
+}
+.section-rail .rail-mark {
+  letter-spacing: 0;
+  text-align: center;
+  width: 22px;
+  top: 33px;
+  left: 0;
+  transform: none;
+}
+.section-rail .rail-mark::after {
+  width: 22px;
+  top: 14px;
+  left: 0;
+  transform: none;
+}
+
+/* ---------- Opening section ---------- */
+
+.proof-index::before {
+  left: calc(7vw - 22px);
+}
+.orbit-a,
+.orbit-b {
+  aspect-ratio: 1;
+  position: absolute;
+}
+.orbit-a {
+  width: 64vw;
+  top: 17%;
+  left: -10vw;
+}
+.orbit-b {
+  width: 55vw;
+  bottom: 4%;
+  right: -21vw;
+}
+@media (max-width: 899px) {
+  .opening-section .signal-stats {
+    margin-top: 44px;
+  }
+}
+.scene-rider {
+  width: 38px;
+  position: absolute;
+  top: -19px;
+  left: calc(50% - 19px);
+}
+@media (max-width: 620px) {
+  .proof-index::before {
+    left: 2.6vw;
+  }
+}
+
+/* ---------- Scroll laboratory ---------- */
+
+/* Room for the two lines of every caption. */
+.lab-script-wrap {
+  height: 45px;
+}
+@media (min-width: 900px) {
+  .lab-note-a {
+    top: 28%;
+    left: 84%;
+  }
+  .lab-note-b {
+    top: auto;
+    right: auto;
+    bottom: 16%;
+    left: 62%;
+  }
+  .lab-note-c {
+    top: 66%;
+    bottom: auto;
+    left: 84%;
+  }
+}
+.lab-art {
+  width: 100%;
+  height: 100%;
+  display: none;
+  overflow: visible;
+}
+@media (min-width: 900px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .shape-orbit,
+  .shape-diamond,
+  .shape-capsule,
+  .shape-prism {
+    background: none;
+    border: 0;
+  }
+  .lab-art {
+    display: block;
+  }
+}
+.lab-art :is(path, circle) {
+  fill: none;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.lab-dial {
+  stroke: #f4f2eb66;
+}
+/* Lines that are drawn along their length are measured in the units of the drawing. */
+.lab-art .lab-dial-fill {
+  stroke: #0ae448;
+  stroke-width: 0.8px;
+  vector-effect: none;
+}
+.lab-art .lab-edge {
+  vector-effect: none;
+}
+.lab-art .lab-ticks {
+  stroke: #f4f2eb4d;
+  stroke-width: 4px;
+  stroke-dasharray: 0.16 0.84;
+  vector-effect: none;
+}
+.lab-art .lab-block {
+  fill: #2a2928;
+}
+.lab-echo {
+  stroke: #0ae448;
+}
+.lab-pipe {
+  stroke: #0ae448;
+}
+.lab-frame,
+.lab-edge {
+  stroke: #9588ff;
+}
+.lab-art .lab-lid {
+  opacity: 0;
+  fill: #9588ff;
+}
+@media (min-width: 900px) and (min-height: 620px) {
+  .method-sequence .method-grid {
+    padding-top: 72vh;
+  }
+}
+@media (max-width: 899px) {
+  .lab-script-wrap {
+    width: min(300px, 74vw);
+  }
+}
+/* The three notes step down to the right, below the heading. */
+@media (max-width: 899px) and (orientation: portrait) {
+  .lab-note-a {
+    top: 72%;
+    left: 7vw;
+  }
+  .lab-note-b {
+    top: 77%;
+    left: 37%;
+    right: auto;
+  }
+  .lab-note-c {
+    top: 82%;
+    bottom: auto;
+    left: 66%;
+  }
+}
+@media (max-width: 899px) and (orientation: landscape) {
+  .lab-note {
+    font-size: 10px;
+  }
+  .lab-note-a {
+    opacity: 1;
+  }
+  .lab-note-a,
+  .lab-note-b,
+  .lab-note-c {
+    inset: 28% auto auto 80%;
+  }
+  .lab-note-b {
+    top: 43%;
+  }
+  .lab-note-c {
+    top: 58%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .method-sequence .scroll-laboratory {
+    position: relative;
+  }
+  .method-sequence .method-grid {
+    padding-top: 0;
+  }
+  .lab-note {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Projects ---------- */
+
+.journey-image img {
+  transition: scale 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.journey-card:hover .journey-image img {
+  transform: none;
+  scale: 1.05;
+}
+/* The plus button sits in this corner. */
+.journey-copy i {
+  padding-right: 58px;
+}
+.journey-progress {
+  display: none;
+}
+@media (min-width: 900px) {
+  .projects-journey {
+    padding-bottom: 72px;
+  }
+  .projects-journey .journey-viewport {
+    height: min(calc(100svh - 108px), 720px);
+    min-height: 420px;
+  }
+  .projects-journey .journey-copy {
+    padding: 40px 40px 34px !important;
+  }
+  .projects-journey .journey-number {
+    top: 18px !important;
+  }
+  .projects-journey .journey-copy i {
+    padding-right: 118px;
+  }
+  /* Without the pinned scroll, the row can still be swiped, dragged and tabbed through. */
+  .projects-journey .journey-viewport:not(.is-pinned) {
+    scrollbar-color: #0ae448 #121411;
+    scroll-snap-type: x mandatory;
+    overflow: auto hidden;
+  }
+  .projects-journey .journey-viewport:not(.is-pinned) .journey-card {
+    scroll-snap-align: start;
+  }
+  .journey-viewport.is-pinned .journey-progress {
+    z-index: 8;
+    pointer-events: none;
+    gap: 6px;
+    display: flex;
+    position: absolute;
+    inset: auto 0 0;
+  }
+  .journey-progress span {
+    background: #f4f2eb24;
+    flex: 1;
+    height: 3px;
+  }
+  .journey-progress i {
+    transform-origin: 0;
+    background: #0ae448;
+    height: 100%;
+    display: block;
+    transform: scaleX(0);
+  }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .projects-journey .journey-copy h3 {
+    margin: 12px 0;
+    font-size: clamp(40px, 4.4vw, 60px);
+  }
+  .projects-journey .journey-copy > span {
+    font-size: 14px;
+  }
+}
+@media (max-width: 899px) {
+  .projects-journey .journey-card {
+    flex-direction: column;
+  }
+  .projects-journey .journey-image,
+  .projects-journey .journey-copy {
+    width: 100%;
+  }
+}
+
+@media (max-width: 899px) {
+  .projects-journey::after {
+    content: "RA // 04 FULL SYSTEMS";
+  }
+}
+
+/* ---------- Case study ---------- */
+
+.detail-tab-marker {
+  z-index: -1;
+  background: #0d0e0d;
+  width: 0;
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+.detail-tabs button.is-active {
+  background: 0 0;
+}
+.field-report-seal {
+  width: fit-content;
+  margin: 18px 0 0 auto;
+  position: relative;
+  top: auto;
+  right: auto;
+}
+.detail-panels {
+  display: grid;
+}
+.detail-layout {
+  visibility: hidden;
+  grid-area: 1 / 1;
+  width: 100%;
+  padding-top: clamp(22px, 3.4vw, 48px);
+}
+.detail-layout.is-active {
+  visibility: visible;
+}
+/* The report is written on ruled paper: one rule under every line of text. */
+.detail-layout::before {
+  display: none;
+}
+.detail-narrative p {
+  background: repeating-linear-gradient(#0000 0 calc(1.7em - 1px), #0d0e0d1f calc(1.7em - 1px) 1.7em);
+}
+.detail-layout:not(.is-active) .detail-reveal {
+  visibility: hidden !important;
+}
+.title-clip {
+  margin: -0.12em -0.08em -0.2em;
+  padding: 0.12em 0.08em 0.2em;
+  display: block;
+  overflow: hidden;
+}
+.title-word {
+  display: block;
+}
+.detail-links {
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 16px 30px;
+  display: flex;
+}
+.detail-links .detail-source,
+.detail-stack .detail-links button {
+  margin-top: 0;
+  padding: 6px 0;
+}
+.detail-links .detail-source:hover {
+  color: #08752a;
+}
+@media (min-width: 900px) {
+  .detail-stack {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+  .detail-links {
+    grid-column: 2;
+  }
+}
+@media (max-width: 899px) {
+  .detail-tabs {
+    scrollbar-width: none;
+  }
+  .detail-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .detail-data {
+    margin-top: 40px;
+  }
+}
+
+/* ---------- Research, skills and mini projects ---------- */
+
+/* Each card draws its own hairline, so no grey block shows while a card is still on its way in. */
+.research-list,
+.credentials {
+  background: none;
+}
+.research-item,
+.credential-card {
+  box-shadow: 0 0 0 1px #f4f2eb2b;
+}
+
+.skill-row {
+  border-bottom-color: #0000;
+  position: relative;
+}
+.skill-row::after {
+  content: "";
+  transform-origin: 0;
+  transform: scaleX(var(--rule, 1));
+  background: #f4f2eb29;
+  height: 1px;
+  position: absolute;
+  inset: auto 0 -1px;
+}
+.mini-detail:last-of-type {
+  margin-bottom: 24px;
+}
+
+/* ---------- Contact ---------- */
+
+.contact-copy {
+  padding-top: 56px;
+}
+.contact-form {
+  z-index: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 40px;
+  margin-top: 34px;
+  display: grid;
+  position: relative;
+}
+.contact-form label {
+  display: block;
+}
+.contact-form-message,
+.contact-form-send {
+  grid-column: 1 / -1;
+}
+.contact-form label span {
+  letter-spacing: 0.07em;
+  font:
+    500 10px/1 IBM Plex Mono,
+    monospace;
+}
+.contact-form :is(input, textarea):not(.contact-form-trap) {
+  color: #080908;
+  field-sizing: content;
+  resize: vertical;
+  background: 0 0;
+  border: 0;
+  border-bottom: 1px solid #0809086b;
+  border-radius: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 0;
+  font-size: 18px;
+  line-height: 1.4;
+  transition: border-color 0.2s;
+}
+.contact-form :is(input, textarea):focus {
+  border-color: #080908;
+  outline: 0;
+  box-shadow: 0 1px #080908;
+}
+.contact-form-trap {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  position: absolute;
+}
+.contact-form-send {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  display: flex;
+}
+.contact-form button {
+  color: #f4f2eb;
+  letter-spacing: 0.06em;
+  background: #080908;
+  border: 0;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 22px;
+  font:
+    500 11px/1 IBM Plex Mono,
+    monospace;
+  transition: background 0.2s;
+  display: flex;
+}
+.contact-form button:hover {
+  background: #5148b8;
+}
+.contact-form button:disabled {
+  opacity: 0.6;
+}
+.contact-form-send p {
+  letter-spacing: 0.04em;
+  flex: 1 1 260px;
+  margin: 0;
+  font:
+    500 11px/1.5 IBM Plex Mono,
+    monospace;
+}
+.contact-links {
+  margin-top: 40px;
+}
+@media (max-width: 620px) {
+  .contact-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Reading and focus ---------- */
+
+@media (max-width: 620px) {
+  .section-label,
+  .lab-note,
+  .lab-topline,
+  .signal-stats span,
+  .journey-copy p,
+  .journey-copy i,
+  .journey-copy b,
+  .journey-signal,
+  .detail-tabs button,
+  .detail-data dt,
+  .detail-stack li,
+  .detail-source,
+  .field-report-seal,
+  .mini-signal,
+  .mini-footer p,
+  .mini-evidence,
+  .proof-index-item small,
+  .credential-proof-item p,
+  .credential-skill-signal,
+  .site-footer {
+    font-size: 10px;
+  }
+}
+:focus-visible {
+  outline: 2px solid #0ae448;
+  outline-offset: 4px;
+}
+.journey-card:focus-visible {
+  outline-offset: -4px;
+}
+.light-section :focus-visible,
+.contact-section :focus-visible {
+  outline-color: #5148b8;
+}
+section:focus,
+main:focus {
+  outline: 0;
+}

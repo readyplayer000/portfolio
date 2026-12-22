@@ -1,0 +1,133 @@
+/* Drawing intro. Everything here applies only while <html data-intro="playing">. */
+
+html[data-intro="playing"] [data-sk]:not([data-sk-in]) {
+  visibility: hidden !important;
+}
+
+/* Links with their own transitions would otherwise fade out over the blank page. */
+html[data-intro="playing"] [data-sk]:not([data-sk-in]) * {
+  transition: none !important;
+}
+
+html[data-intro="playing"] [data-sk-in="fade"] {
+  animation: sk-fade 0.5s ease-out;
+}
+
+/* The menu normally inverts against what is behind it, which turns pink on green. */
+html[data-intro="playing"] .site-header {
+  mix-blend-mode: normal;
+}
+
+@keyframes sk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.sk-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sk-wash {
+  z-index: -4;
+  overflow: hidden;
+  background: #080908;
+}
+
+.sk-blob {
+  position: absolute;
+  width: 95vmax;
+  height: 95vmax;
+  margin: -47.5vmax 0 0 -47.5vmax;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.sk-art {
+  z-index: -3;
+}
+
+.sk-ink {
+  z-index: 0;
+}
+
+.sk-tools {
+  z-index: 60;
+}
+
+.sk-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 8px 7px 16px;
+  border: 1px solid #f4f2eb38;
+  border-radius: 999px;
+  background: #080908cc;
+  color: #f4f2eb;
+  font:
+    500 10px/1 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.sk-pill svg {
+  width: 30px;
+  height: 20px;
+}
+
+.sk-pill b {
+  font-weight: 500;
+  color: #0ae448;
+}
+
+.sk-bar {
+  width: 84px;
+  height: 2px;
+  background: #f4f2eb2e;
+}
+
+.sk-bar i {
+  display: block;
+  height: 100%;
+  background: #0ae448;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.sk-pill button {
+  padding: 8px 13px;
+  border: 1px solid #f4f2eb4d;
+  border-radius: 999px;
+  color: #f4f2eb;
+  font: inherit;
+  letter-spacing: inherit;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.sk-pill button:hover {
+  background: #f4f2eb;
+  color: #080908;
+}
+
+.sk-pill button:focus-visible {
+  outline: 2px solid #f4f2eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 620px) {
+  .sk-bar {
+    width: 44px;
+  }
+}

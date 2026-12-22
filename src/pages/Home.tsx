@@ -1,6 +1,16 @@
 import * as React from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import CaseStudy, { type Project } from "@/components/CaseStudy";
+import ContactForm from "@/components/ContactForm";
+import { BackingScene, FitScene, GatherScene, ProjectScene, RiderScene, RingsScene, SealScene } from "@/components/Expressive";
+import LabShapes from "@/components/LabShapes";
+import MobileMenu from "@/components/MobileMenu";
+import { headerHeight, travelTo } from "@/motion/engine";
+import { pinJourney } from "@/motion/journey";
+import { playScenes } from "@/motion/expressive";
+import { runLaboratory } from "@/motion/laboratory";
+import { followPointer, followSections, restOffscreenLoops, sendSignals } from "@/motion/signals";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -12,6 +22,7 @@ import {
   Sparkles,
   MoveRight
 } from "lucide-react";
+import { SketchPaper, SketchTools, useSketchIntro } from "@/components/intro/SketchIntro";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,10 +37,20 @@ const hi = {
   clinical: `${base}images/clinical-signal.jpg`
 };
 
-const Tl = [
+const resumeUrl = `${base}Amuri_Rohith_Resume.pdf`;
+
+const sectionLinks = [
+  { id: "method", label: "Method" },
+  { id: "work", label: "Work" },
+  { id: "profile", label: "Profile" },
+  { id: "mini-projects", label: "Mini Projects" }
+];
+
+const Tl: Project[] = [
   {
     number: "01",
     title: "TrioTax",
+    look: { form: "cookie4", tone: "#0ae448", bars: [[62, 104, 20, 40], [90, 82, 20, 62], [118, 58, 20, 86]] },
     type: "AI-Powered Tax Compliance",
     image: hi.triotax,
     lead: "Tax intelligence arranged around the person who needs to decide.",
@@ -46,11 +67,16 @@ const Tl = [
     source: {
       url: "https://github.com/readyplayer000/Tax-Intelligence",
       label: "OPEN TRIO TAX SOURCE"
+    },
+    demo: {
+      url: "https://alphataxai.vercel.app/",
+      label: "OPEN LIVE DEMO"
     }
   },
   {
     number: "02",
     title: "Proxy",
+    look: { form: "sunny", tone: "#9588ff", bars: [[64, 84, 18, 32], [91, 58, 18, 84], [118, 74, 18, 52]] },
     type: "Speech-Enabled Desktop Agent",
     image: hi.proxy,
     lead: "Voice in. Intent understood. A desktop action follows.",
@@ -61,11 +87,20 @@ const Tl = [
     outcome: "A traceable voice → intent → action pipeline with a feedback surface for observing where each signal moves.",
     stack: ["Vosk", "FastAPI", "Socket.IO", "MQTT", "Scikit-learn"],
     note: "SYSTEM / AGENT ORCHESTRATION · 2025",
-    signal: "VOICE → INTENT → ACTION"
+    signal: "VOICE → INTENT → ACTION",
+    source: {
+      url: "https://github.com/readyplayer000/proxy",
+      label: "OPEN PROXY SOURCE"
+    },
+    demo: {
+      url: "https://proxy-eosin-six-52.vercel.app/",
+      label: "OPEN LIVE DEMO"
+    }
   },
   {
     number: "03",
     title: "Visual Voice",
+    look: { form: "square", tone: "#f4f2eb", bars: [[56, 54, 88, 54], [56, 120, 88, 11], [56, 140, 52, 11]] },
     type: "Attention-Based Computer Vision",
     image: hi.visualVoice,
     lead: "Translating pixels into human narrative through spatial focus.",
@@ -80,11 +115,16 @@ const Tl = [
     source: {
       url: "https://github.com/readyplayer000/Visium-caption-engine",
       label: "OPEN VISIUM SOURCE"
+    },
+    demo: {
+      url: "https://visium-caption-engine.onrender.com",
+      label: "OPEN LIVE DEMO"
     }
   },
   {
     number: "04",
     title: "Clinical Signal",
+    look: { form: "clover", tone: "#0ae448", bars: [[85, 48, 30, 104], [48, 85, 104, 30], [88, 88, 24, 24]] },
     type: "Cross-Lingual Clinical NLP",
     image: hi.clinical,
     lead: "Clinical reasoning across language boundaries without dropping the signal.",
@@ -289,15 +329,18 @@ function El({ label, number }: { label: string; number: string }) {
 
 export default function Home() {
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const intro = useSketchIntro();
   const [activeProject, setActiveProject] = React.useState(0);
   const [activeCaseStudyIdx, setActiveCaseStudyIdx] = React.useState<number | null>(null);
+  const [isPinned, setIsPinned] = React.useState(false);
 
   React.useLayoutEffect(() => {
     if (!containerRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    let stopScenes = () => {};
     const ctx = gsap.context(() => {
       const reveal = (selector: string, startVal = "top 86%") => {
-        gsap.utils.toArray(selector).forEach((el: any) => {
+        gsap.utils.toArray<HTMLElement>(selector).forEach(el => {
           gsap.fromTo(
             el,
             { y: 42, autoAlpha: 0 },
@@ -312,39 +355,34 @@ export default function Home() {
         });
       };
 
-      gsap.set(".hero-word", { yPercent: 112, rotate: 3 });
-      gsap.set(".hero-kicker, .hero-intro, .hero-scroll", { autoAlpha: 0, y: 18 });
+      // The drawing intro brings the hero in itself, so this entrance is for when it is skipped.
+      if (!intro.playing) {
+        gsap.set(".hero-word", { yPercent: 112, rotate: 3 });
+        gsap.set(".hero-kicker, .hero-intro, .hero-scroll", { autoAlpha: 0, y: 18 });
 
-      gsap.timeline({ delay: 0.15 })
-        .to(".hero-word", {
-          yPercent: 0,
-          rotate: 0,
-          duration: 1.05,
-          stagger: 0.09,
-          ease: "power4.out"
-        })
-        .to(
-          ".hero-kicker, .hero-intro, .hero-scroll",
-          { autoAlpha: 1, y: 0, duration: 0.65, stagger: 0.1, ease: "power3.out" },
-          "-=0.42"
-        );
+        gsap.timeline({ delay: 0.15 })
+          .to(".hero-word", {
+            yPercent: 0,
+            rotate: 0,
+            duration: 1.05,
+            stagger: 0.09,
+            ease: "power4.out"
+          })
+          .to(
+            ".hero-kicker, .hero-intro, .hero-scroll",
+            { autoAlpha: 1, y: 0, duration: 0.65, stagger: 0.1, ease: "power3.out" },
+            "-=0.42"
+          );
+      }
 
       gsap.to(".hero-art", {
         yPercent: 16,
         scale: 0.94,
         ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1.1 }
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
       });
 
-      gsap.to(".hero-disc", {
-        rotation: 60,
-        xPercent: -18,
-        yPercent: 24,
-        ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.8 }
-      });
-
-      gsap.utils.toArray("[data-parallax]").forEach((el: any) => {
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach(el => {
         const factor = Number(el.dataset.parallax || 1);
         gsap.to(el, {
           yPercent: -18 * factor,
@@ -353,163 +391,96 @@ export default function Home() {
             trigger: el.closest("section") || el,
             start: "top bottom",
             end: "bottom top",
-            scrub: 1
+            scrub: true
           }
         });
       });
 
-      reveal(".reveal");
+      // Headings and card groups have entrances of their own in sendSignals.
+      reveal(".reveal:not(:has(h2)):not(h2):not(.section-label):not(.research-item):not(.credential-card)");
       reveal(".detail-reveal", "top 90%");
-      reveal(".skill-row", "top 92%");
+      sendSignals(containerRef.current!);
+      stopScenes = playScenes(containerRef.current!);
 
       const mm = gsap.matchMedia();
       mm.add("(min-width: 900px) and (min-height: 620px)", () => {
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: ".method-sequence",
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 1,
-            invalidateOnRefresh: true
-          }
-        })
-          .fromTo(".lab-title", { y: 52, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.18 })
-          .to(".lab-copy", { y: () => -window.innerHeight * 1.12, duration: 0.66, ease: "none" }, 0.18)
-          .to(".lab-topline", { y: -72, duration: 0.62, ease: "none" }, 0.18)
-          .fromTo(".lab-note-a", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.16 }, 0.11)
-          .to(".shape-orbit", { scale: 1.18, rotation: 185, x: "-19vw", y: "-7vh", duration: 0.28 }, 0.14)
-          .to(".shape-diamond", { rotation: 405, x: "18vw", y: "-18vh", scale: 1.35, borderRadius: "18%", duration: 0.28 }, 0.19)
-          .to(".shape-capsule", { x: "-5vw", y: "18vh", rotation: -38, scaleX: 1.34, duration: 0.25 }, 0.26)
-          .to(".shape-prism", { x: "19vw", y: "19vh", scale: 0.86, rotation: -105, duration: 0.25 }, 0.31)
-          .to(".lab-note-b", { autoAlpha: 1, x: 0, duration: 0.16 }, 0.32)
-          .to(".lab-script", { yPercent: -33.333, duration: 0.2 }, 0.42)
-          .to(".shape-orbit", { borderColor: "#0ae448", boxShadow: "0 0 0 40px rgba(10,228,72,.05)", duration: 0.18 }, 0.43)
-          .to(".shape-diamond", { backgroundColor: "#0ae448", duration: 0.16 }, 0.46)
-          .to(".shape-capsule", { backgroundColor: "#f4f2eb", duration: 0.16 }, 0.49)
-          .to(".lab-note-c", { autoAlpha: 1, x: 0, duration: 0.15 }, 0.51)
-          .to(".lab-progress > i", { scaleX: 1, transformOrigin: "left", stagger: 0.05, duration: 0.15 }, 0.54)
-          .to(".shape-orbit", { scale: 0.75, x: "-30vw", y: "-28vh", rotation: 320, duration: 0.28 }, 0.68)
-          .to(".shape-diamond", { scale: 0.6, x: 318, y: "-27vh", rotation: 630, backgroundColor: "#2a2928", duration: 0.28 }, 0.7) // wait, in JS it was x: 31vw but compiled to 318? No, it was x: "31vw" and it might have been minified or read as 318. Let's make it "31vw"
-          .to(".shape-capsule", { scale: 0.64, x: "-28vw", y: "31vh", rotation: 24, backgroundColor: "#0ae448", duration: 0.26 }, 0.72)
-          .to(".shape-prism", { scale: 1.12, x: "27vw", y: "30vh", rotation: 205, duration: 0.26 }, 0.73)
-          .to(".lab-script", { yPercent: -66.666, duration: 0.17 }, 0.76);
-
-        const track = containerRef.current?.querySelector(".project-track");
-        const viewport = containerRef.current?.querySelector(".journey-viewport");
-        if (track && viewport) {
-          const getCardWidth = () => {
-            const card = track.querySelector(".journey-card");
-            const gap = Number.parseFloat(window.getComputedStyle(track).gap) || 0;
-            return (card?.getBoundingClientRect().width || window.innerWidth) + gap;
-          };
-
-          gsap.to(track, {
-            x: () => -(getCardWidth() * (Tl.length - 1)),
-            ease: "none",
-            scrollTrigger: {
-              trigger: viewport,
-              start: "top top",
-              end: () => `+=${getCardWidth() * (Tl.length - 1)}`,
-              pin: true,
-              scrub: 0.55,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              snap: {
-                snapTo: (val, trigger) => {
-                  const step = 1 / (Tl.length - 1);
-                  const dir = (trigger?.direction ?? 1) > 0 ? Math.ceil(val / step) : Math.floor(val / step);
-                  return gsap.utils.clamp(0, 1, dir * step);
-                },
-                delay: 0.04,
-                duration: { min: 0.38, max: 0.62 },
-                ease: "power3.out",
-                inertia: false
-              },
-              onEnter: () => { setActiveCaseStudyIdx(null); },
-              onEnterBack: () => { setActiveCaseStudyIdx(null); },
-              onUpdate: self => setActiveProject(Math.round(self.progress * (Tl.length - 1)))
-            }
-          });
-        }
+        runLaboratory();
       });
+
+      mm.add("(min-width: 900px) and (min-height: 500px)", () => {
+        const viewport = containerRef.current?.querySelector<HTMLElement>(".journey-viewport");
+        if (!viewport) return;
+        setIsPinned(true);
+        const unpin = pinJourney(viewport, {
+          looks: Tl.map(project => project.look),
+          onProject: setActiveProject,
+          onReaderScroll: () => setActiveCaseStudyIdx(null)
+        });
+        return () => {
+          unpin();
+          setIsPinned(false);
+        };
+      });
+    }, containerRef);
+
+    return () => {
+      ctx.revert();
+      stopScenes();
+    };
+  }, []);
+
+  // Without the pinned track, the project in view is found by watching the cards themselves.
+  React.useEffect(() => {
+    const viewport = containerRef.current?.querySelector(".journey-viewport");
+    if (!viewport || isPinned) return;
+
+    const cards = Array.from(viewport.querySelectorAll(".journey-card"));
+    const observer = new IntersectionObserver(
+      entries => {
+        const active = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (active) setActiveProject(cards.indexOf(active.target));
+      },
+      { rootMargin: "-22% 0px -32%", threshold: [0.3, 0.55, 0.75] }
+    );
+    cards.forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, [isPinned]);
+
+  React.useEffect(() => {
+    const root = containerRef.current!;
+    const veil = ScrollTrigger.create({
+      start: () => headerHeight() / 2,
+      end: Number.MAX_SAFE_INTEGER,
+      toggleClass: { targets: ".header-veil", className: "is-over-content" }
     });
-
-    return () => ctx.revert();
-  }, []);
-
-  React.useEffect(() => {
-    const media = window.matchMedia("(max-width: 899px)");
-    const journey = containerRef.current?.querySelector(".projects-journey");
-    if (!journey) return;
-
-    let observer: IntersectionObserver;
-    const setupObserver = () => {
-      if (observer) observer.disconnect();
-      if (!media.matches) return;
-
-      const cards = Array.from(journey.querySelectorAll(".journey-card"));
-      observer = new IntersectionObserver(
-        entries => {
-          const active = entries
-            .filter(e => e.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-          if (!active) return;
-          const idx = cards.indexOf(active.target);
-          if (idx >= 0) setActiveProject(idx);
-        },
-        { rootMargin: "-22% 0px -32%", threshold: [0.3, 0.55, 0.75] }
-      );
-      cards.forEach(card => observer.observe(card));
-    };
-
-    setupObserver();
-    media.addEventListener("change", setupObserver);
+    // Text changes size when its own font arrives, which moves everything below it.
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+    const cleanups = [followSections(root), restOffscreenLoops(root), followPointer(root)];
     return () => {
-      if (observer) observer.disconnect();
-      media.removeEventListener("change", setupObserver);
+      veil.kill();
+      cleanups.forEach(cleanup => cleanup());
     };
   }, []);
 
-  React.useEffect(() => {
-    const refresh = () => window.requestAnimationFrame(() => ScrollTrigger.refresh());
-    const viewport = window.visualViewport;
-    window.addEventListener("orientationchange", refresh);
-    window.addEventListener("resize", refresh);
-    viewport?.addEventListener("resize", refresh);
-
-    return () => {
-      window.removeEventListener("orientationchange", refresh);
-      window.removeEventListener("resize", refresh);
-      viewport?.removeEventListener("resize", refresh);
-    };
-  }, []);
-
-  const scrollToSection = (id: string) => {
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  const handleProjectSelect = (idx: number, scroll = false) => {
+  const openCaseStudy = (idx: number) => {
     setActiveProject(idx);
     setActiveCaseStudyIdx(idx);
-    if (scroll) {
-      window.setTimeout(() => scrollToSection("case-study"), 40);
-    }
+    travelTo("case-study");
   };
 
   const selectedIdx = activeCaseStudyIdx ?? activeProject;
-  const currentCaseStudy = Tl[selectedIdx];
 
   return (
     <div ref={containerRef} className="portfolio-shell">
+      <SketchTools intro={intro} />
       <div className="site-grain" aria-hidden="true" />
       
       <header className="site-header">
         <button
           className="brand-mark"
-          onClick={() => scrollToSection("top")}
+          onClick={() => travelTo("top")}
           aria-label="Return to the start of the portfolio"
         >
           <img src={hi.logo} alt="" />
@@ -518,19 +489,35 @@ export default function Home() {
           AMURI ROHITH <i>AI / ML SYSTEMS</i>
         </span>
         <nav className="site-nav" aria-label="Primary navigation">
-          <button onClick={() => scrollToSection("method")}>Method</button>
-          <button onClick={() => scrollToSection("work")}>Work</button>
-          <button onClick={() => scrollToSection("profile")}>Profile</button>
-          <button onClick={() => scrollToSection("mini-projects")}>Mini Projects</button>
+          {sectionLinks.map(({ id, label }) => (
+            <button key={id} data-nav={id} onClick={() => travelTo(id)}>
+              {label}
+            </button>
+          ))}
+          <a href={resumeUrl} download>
+            Resume
+          </a>
         </nav>
-        <a className="nav-contact" href="mailto:rohithamuri135@gmail.com">
+        <a
+          className="nav-contact"
+          href="#contact"
+          onClick={event => {
+            event.preventDefault();
+            travelTo("contact");
+          }}
+        >
           Contact <ArrowUpRight size={14} />
         </a>
+        <MobileMenu links={[...sectionLinks, { id: "contact", label: "Contact" }]} resumeUrl={resumeUrl} />
       </header>
+      <div className="header-veil" aria-hidden="true">
+        <i className="header-trace" />
+      </div>
 
       <main>
         {/* HERO */}
         <section className="hero" id="top" aria-labelledby="hero-title">
+          <SketchPaper intro={intro} />
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-art" aria-hidden="true">
             <img src={hi.hero} alt="" />
@@ -585,7 +572,7 @@ export default function Home() {
             </p>
             <button
               className="round-button"
-              onClick={() => scrollToSection("method")}
+              onClick={() => travelTo("method")}
               aria-label="Trace the working method"
             >
               <ArrowDownRight size={24} />
@@ -599,9 +586,10 @@ export default function Home() {
         </section>
 
         {/* PROOF INDEX */}
-        <section className="proof-index dark-section" aria-labelledby="proof-index-title">
+        <section className="proof-index dark-section" data-section="00 / PROOF INDEX" aria-labelledby="proof-index-title">
           <El number="00" label="PROOF INDEX" />
           <div className="proof-index-head">
+            <SealScene />
             <div>
               <p className="section-label">[ 000 ] &nbsp; INSPECTABLE WORK</p>
               <h2 id="proof-index-title">
@@ -638,11 +626,15 @@ export default function Home() {
         </section>
 
         {/* ORIENTATION */}
-        <section className="opening-section dark-section" aria-labelledby="opening-title">
+        <section className="opening-section dark-section" data-section="01 / ORIENTATION" aria-labelledby="opening-title">
           <El number="01" label="ORIENTATION" />
           <div className="opening-path" data-parallax="0.45" aria-hidden="true">
-            <span />
-            <span />
+            <div className="orbit-a">
+              <RiderScene tone="green" />
+            </div>
+            <div className="orbit-b">
+              <RiderScene tone="violet" />
+            </div>
             <span />
           </div>
           <div className="opening-layout">
@@ -675,7 +667,7 @@ export default function Home() {
 
         {/* WORKING METHOD */}
         <div className="method-sequence">
-          <section className="scroll-laboratory dark-section" id="method" aria-labelledby="lab-title">
+          <section className="scroll-laboratory dark-section" id="method" data-section="02 / SCROLL LAB" data-group="method" aria-labelledby="lab-title">
             <El number="02" label="SCROLL LAB" />
             <div className="lab-topline">
               <span>SHAPE / SCROLL / STATE</span>
@@ -690,13 +682,7 @@ export default function Home() {
                 not just the outcome.
               </h2>
             </div>
-            <div className="shape-field" aria-hidden="true">
-              <span className="shape-orbit" />
-              <span className="shape-diamond" />
-              <span className="shape-capsule" />
-              <span className="shape-prism" />
-              <span className="shape-core" />
-            </div>
+            <LabShapes />
             <p className="lab-note lab-note-a">
               01 / DEFINE<br />
               <b>THE REAL QUESTION</b>
@@ -727,7 +713,7 @@ export default function Home() {
           </section>
 
           {/* MECHANICS */}
-          <section className="method-notes dark-section" aria-label="Method explanation">
+          <section className="method-notes dark-section" data-section="03 / MECHANICS" data-group="method" aria-label="Method explanation">
             <div className="method-marquee" data-parallax="0.35">
               DEFINE / STRUCTURE / PROTOTYPE / OBSERVE / REFINE /
             </div>
@@ -757,7 +743,7 @@ export default function Home() {
         </div>
 
         {/* SELECTED WORK */}
-        <section className="projects-journey dark-section" id="work" aria-labelledby="work-title">
+        <section className="projects-journey dark-section" id="work" data-section="04 / SELECTED WORK" data-group="work" aria-labelledby="work-title">
           <El number="04" label="SELECTED WORK" />
           <div className="journey-head">
             <div>
@@ -778,7 +764,7 @@ export default function Home() {
               {Tl.map((m, g) => (
                 <button
                   className={`journey-card ${activeProject === g ? "is-active" : ""}`}
-                  onClick={() => handleProjectSelect(g, true)}
+                  onClick={() => openCaseStudy(g)}
                   aria-pressed={activeProject === g}
                   aria-current={activeProject === g ? "true" : undefined}
                   aria-controls="case-study"
@@ -786,7 +772,7 @@ export default function Home() {
                 >
                   <span className="journey-number">{m.number}</span>
                   <div className="journey-image">
-                    <img src={m.image} alt="" />
+                    <img src={m.image} alt="" decoding="async" />
                     <span className="image-overlay" />
                     <i className="image-crosshair" />
                     <small className="journey-signal">{m.signal}</small>
@@ -807,99 +793,24 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            <ProjectScene />
+            <div className="journey-progress" aria-hidden="true">
+              {Tl.map(m => (
+                <span key={m.number}>
+                  <i />
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* ACTIVE CASE STUDY */}
-        <section
-          className="project-detail light-section"
-          id="case-study"
-          aria-live="polite"
-          aria-labelledby="selected-title"
-        >
-          <div className="detail-rule">
-            <span>ACTIVE CASE STUDY</span>
-            <span>
-              {currentCaseStudy.number} / {String(Tl.length).padStart(2, "0")}
-            </span>
-          </div>
-          <div className="detail-tabs" role="tablist" aria-label="Select a project case study">
-            {Tl.map((m, g) => (
-              <button
-                role="tab"
-                aria-selected={selectedIdx === g}
-                className={selectedIdx === g ? "is-active" : ""}
-                onClick={() => handleProjectSelect(g)}
-                key={m.title}
-              >
-                <b>{m.number}</b>
-                <span>{m.title}</span>
-              </button>
-            ))}
-          </div>
-          <div className="field-report-seal" aria-hidden="true">
-            <img src={hi.logo} alt="" />
-            <span>
-              FIELD REPORT
-              <br />
-              SYSTEM REVIEW
-            </span>
-          </div>
-          <div className="detail-layout">
-            <div className="detail-title detail-reveal">
-              <p className="section-label">{currentCaseStudy.type.toUpperCase()}</p>
-              <h2 id="selected-title">{currentCaseStudy.title}</h2>
-              <p className="detail-lead">{currentCaseStudy.lead}</p>
-            </div>
-            <div className="detail-narrative detail-reveal">
-              <p>{currentCaseStudy.narrative}</p>
-            </div>
-            <dl className="detail-data detail-reveal">
-              <div>
-                <dt>THE QUESTION</dt>
-                <dd>{currentCaseStudy.problem}</dd>
-              </div>
-              <div>
-                <dt>THE SYSTEM</dt>
-                <dd>{currentCaseStudy.system}</dd>
-              </div>
-              <div>
-                <dt>THE RESULT</dt>
-                <dd>{currentCaseStudy.outcome}</dd>
-              </div>
-            </dl>
-            <div className="detail-stack detail-reveal">
-              <span>WORKING STACK</span>
-              <ul>
-                {currentCaseStudy.stack.map(item => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              {currentCaseStudy.source && (
-                <a
-                  className="detail-source"
-                  href={currentCaseStudy.source.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Github size={15} />
-                  {currentCaseStudy.source.label}
-                  <ArrowUpRight size={14} />
-                </a>
-              )}
-              <button onClick={() => scrollToSection("contact")}>
-                Discuss this work <ArrowUpRight size={16} />
-              </button>
-            </div>
-          </div>
-          <div className="detail-index" aria-hidden="true">
-            {currentCaseStudy.number}
-          </div>
-        </section>
+        <CaseStudy projects={Tl} selected={selectedIdx} onSelect={setActiveCaseStudyIdx} logo={hi.logo} />
 
         {/* RESEARCH STRIP */}
-        <section className="research-strip dark-section" aria-label="Research and engineering focus">
+        <section className="research-strip dark-section" data-section="05 / FIELD NOTES" aria-label="Research and engineering focus">
           <El number="05" label="FIELD NOTES" />
+          <FitScene />
           <div className="research-copy reveal">
             <p className="section-label">[ 005 ] &nbsp; THE SPACE BETWEEN RESEARCH AND PRODUCT</p>
             <h2>
@@ -914,7 +825,10 @@ export default function Home() {
                 Intent classification, speech interfaces and agent routing where a request needs to become
                 a reliable next step.
               </p>
-              <CodeXml size={19} />
+              <span className="research-icon">
+                <BackingScene name="icon" />
+                <CodeXml size={19} />
+              </span>
             </article>
             <article className="research-item reveal">
               <span>02</span>
@@ -923,7 +837,10 @@ export default function Home() {
                 Vision and multimodal models that make their focus legible before they produce a generated
                 response.
               </p>
-              <Sparkles size={19} />
+              <span className="research-icon">
+                <BackingScene name="icon" />
+                <Sparkles size={19} />
+              </span>
             </article>
             <article className="research-item reveal">
               <span>03</span>
@@ -932,15 +849,19 @@ export default function Home() {
                 Research-shaped technical decisions translated into web systems that offer clarity rather
                 than opacity.
               </p>
-              <MoveRight size={19} />
+              <span className="research-icon">
+                <BackingScene name="icon" />
+                <MoveRight size={19} />
+              </span>
             </article>
           </div>
         </section>
 
         {/* PROFILE */}
-        <section className="profile-section dark-section" id="profile" aria-labelledby="profile-title">
+        <section className="profile-section dark-section" id="profile" data-section="06 / PROFILE" data-group="profile" aria-labelledby="profile-title">
           <El number="06" label="PROFILE" />
           <div className="profile-top">
+            <RingsScene />
             <div className="profile-title reveal">
               <p className="section-label">[ 006 ] &nbsp; PRACTICE, NOT POSTURING</p>
               <h2 id="profile-title">
@@ -982,7 +903,7 @@ export default function Home() {
                 <em>in context.</em>
               </h3>
               <p>
-                Two credentials with clear issuer, date, and verification context. The supporting record
+                Three credentials with clear issuer, date, and verification context. The supporting record
                 is maintained on LinkedIn.
               </p>
             </div>
@@ -1041,10 +962,13 @@ export default function Home() {
         <section
           className="mini-projects dark-section"
           id="mini-projects"
+          data-section="07 / MINI PROJECTS"
+          data-group="mini-projects"
           aria-labelledby="mini-projects-title"
         >
           <El number="07" label="MINI PROJECTS" />
           <div className="mini-projects-head">
+            <GatherScene />
             <div>
               <p className="section-label">[ 007 ] &nbsp; HARVARDX / CS50AI LABS</p>
               <h2 id="mini-projects-title">
@@ -1100,7 +1024,7 @@ export default function Home() {
         </section>
 
         {/* CONTACT */}
-        <section className="contact-section" id="contact" aria-labelledby="contact-title">
+        <section className="contact-section" id="contact" data-section="08 / CONTACT" aria-labelledby="contact-title">
           <div className="contact-grid" aria-hidden="true" />
           <div className="contact-topline">
             <img src={hi.logo} alt="" />
@@ -1115,9 +1039,10 @@ export default function Home() {
               worth <em>following?</em>
             </h2>
           </div>
-          <a className="contact-email" href="mailto:rohithamuri135@gmail.com">
+          <a className="contact-email" href="mailto:rohithamuri135@gmail.com" data-magnet>
             rohithamuri135@gmail.com <ArrowUpRight size={24} />
           </a>
+          <ContactForm />
           <div className="contact-links">
             <a href="mailto:rohithamuri135@gmail.com">
               <Mail size={15} /> Email
@@ -1128,14 +1053,11 @@ export default function Home() {
             <a href="https://www.linkedin.com/in/amuri-rohith/" target="_blank" rel="noreferrer">
               <Linkedin size={15} /> LinkedIn
             </a>
-            <a
-              href="https://drive.google.com/file/d/1J8frPl79POW25g84t8sPb9AUVpPr5nY0/view?usp=sharing"
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href={resumeUrl} download>
               <Download size={15} /> Resume
             </a>
           </div>
+          <BackingScene name="contact" form="bubble" className="contact-backing" />
           <img className="contact-symbol" src={hi.logo} alt="" aria-hidden="true" />
         </section>
       </main>
@@ -1143,7 +1065,7 @@ export default function Home() {
       <footer className="site-footer">
         <span>© 2026 ROHITH AMURI</span>
         <span>BUILT AS A LIVING SYSTEM LOG</span>
-        <button onClick={() => scrollToSection("top")}>
+        <button onClick={() => travelTo("top")}>
           BACK TO TOP <ArrowUpRight size={14} />
         </button>
       </footer>
